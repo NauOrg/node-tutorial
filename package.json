@@ -3,7 +3,6 @@
     "scripts": {
         "docker-dev": "concurrently -k -n DB,PRISMA,SERVER -c green,blue,yellow \"npm run db:up\" \"npm run prisma:generate\" \"npm run dev:server\"",
         "dev-watch": "tsx watch src/server.js",
-        "start": "node src/server.js",
         "test": "tsx src/test.js",
         "db:up": "docker compose up -d",
         "db:down": "docker compose down",
@@ -14,9 +13,11 @@
     "dependencies": {
         "@prisma/adapter-pg": "^7.4.1",
         "@prisma/client": "^7.4.1",
+        "bcrypt": "^6.0.0",
         "cors": "^2.8.6",
         "dotenv": "^17.3.1",
         "express": "^5.2.1",
+        "jsonwebtoken": "^9.0.3",
         "pg": "^8.18.0",
         "prisma": "^7.4.1"
     },

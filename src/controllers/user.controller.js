@@ -1,51 +1,42 @@
 import prisma from "../prisma.js";
 
-export const createUser = async (req, res) => {
+export const getMe = async (req, res) => {
   try {
-    const user = await prisma.user.create({
-      data: req.body,
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+      },
     });
-    res.status(201).json(user);
+
+    res.json(user);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
-export const getUsers = async (req, res) => {
-  const users = await prisma.user.findMany({
-    include: { posts: true },
-  });
-  res.json(users);
-};
+export const getAllUsers = async (req, res) => {
+  try {
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
-export const getUserById = async (req, res) => {
-  const id = Number(req.params.id);
-
-  const user = await prisma.user.findUnique({
-    where: { id },
-    include: { posts: true },
-  });
-
-  if (!user) return res.status(404).json({ error: "User not found" });
-
-  res.json(user);
-};
-
-export const updateUser = async (req, res) => {
-  const id = Number(req.params.id);
-
-  const user = await prisma.user.update({
-    where: { id },
-    data: req.body,
-  });
-
-  res.json(user);
-};
-
-export const deleteUser = async (req, res) => {
-  const id = Number(req.params.id);
-
-  await prisma.user.delete({ where: { id } });
-
-  res.json({ message: "User deleted" });
+    res.json({
+      count: users.length,
+      users,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };
