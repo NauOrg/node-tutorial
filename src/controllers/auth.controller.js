@@ -15,7 +15,7 @@ export const signup = async (req, res) => {
     const hashed = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
-      data: { name, email, password: hashed },
+      data: { name, email, password: hashed ,role: "USER"   },
     });
 
     res.status(201).json({
@@ -43,7 +43,7 @@ export const login = async (req, res) => {
       return res.status(401).json({ msg: "Invalid credentials" });
     }
     const token = jwt.sign(
-      { id: user.id, email: user.email },
+      { id: user.id, email: user.email ,role: user.role},
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
