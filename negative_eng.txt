@@ -1,0 +1,2 @@
+I hate bugs and debugging. It is extremely frustrating and stressful when code does not work.
+Errors make me angry and disappointed. Sometimes programming feels exhausting and depressing.

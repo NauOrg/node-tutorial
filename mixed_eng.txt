@@ -1,0 +1,3 @@
+I love coding and learning new technologies, but sometimes debugging is very frustrating.
+When my code works, I feel happy and proud, but when it fails, I feel sad and stressed.
+Overall, programming is both exciting and challenging.
