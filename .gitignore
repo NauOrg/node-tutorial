@@ -129,6 +129,7 @@ dist
 
 # pnpm
 .pnpm-store
+.DS_Store
 
 # yarn v3
 .pnp.*
