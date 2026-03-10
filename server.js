@@ -24,11 +24,11 @@ socket.on("register", (username) => {
 
   users[socket.id] = username;
 
-  socket.join(socket.id);   // private room
-  socket.join("general");   // general chat room  ⭐ FIX
+  socket.join("general");   // required for typing + general chat
 
   console.log(username + " joined");
 
+  // send updated online users list
   io.emit("onlineUsers", users);
 
 });
@@ -40,44 +40,6 @@ socket.on("register", (username) => {
 
     io.emit("generalMessage", {
       user: users[socket.id],
-      text: message
-    });
-
-  });
-
-  // ------------------------------------------------
-  // JOIN ROOM
-  // ------------------------------------------------
-  socket.on("joinRoom", (room) => {
-
-    socket.join(room);
-
-    io.to(room).emit("roomMessage", {
-      user: "System",
-      text: users[socket.id] + " joined " + room
-    });
-
-  });
-
-  // ------------------------------------------------
-  // ROOM MESSAGE
-  // ------------------------------------------------
-  socket.on("roomMessage", ({ room, message }) => {
-
-    io.to(room).emit("roomMessage", {
-      user: users[socket.id],
-      text: message
-    });
-
-  });
-
-  // ------------------------------------------------
-  // PRIVATE MESSAGE
-  // ------------------------------------------------
-  socket.on("privateMessage", ({ targetId, message }) => {
-
-    io.to(targetId).emit("privateMessage", {
-      from: users[socket.id],
       text: message
     });
 

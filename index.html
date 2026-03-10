@@ -29,33 +29,7 @@ oninput="typingGeneral()">
 
 <button onclick="sendGeneral()">Send</button>
 
-<div id="typing"></div>
-
-<hr>
-
-<!-- ROOM -->
-<h3>Room Chat</h3>
-
-<input id="roomName" placeholder="Room name">
-<button onclick="joinRoom()">Join</button>
-
-<br><br>
-
-<input id="roomMessage"
-placeholder="room message"
-oninput="typingRoom()">
-
-<button onclick="sendRoom()">Send</button>
-
-<hr>
-
-<!-- PRIVATE -->
-<h3>Private Message</h3>
-
-<input id="targetUser" placeholder="Target username">
-<input id="privateMessage" placeholder="message">
-
-<button onclick="sendPrivate()">Send</button>
+<div id="generalTyping"></div>
 
 <hr>
 
@@ -68,7 +42,7 @@ oninput="typingRoom()">
 
 const socket = io();
 
-let currentRoom = "";
+let typingTimer;
 
 // ------------------------------------------------
 // REGISTER USER
@@ -86,19 +60,13 @@ socket.emit("register", username);
 // ------------------------------------------------
 socket.on("onlineUsers", (users)=>{
 
-userMap = {}; // reset map
-
 const ul = document.getElementById("users");
 ul.innerHTML = "";
 
 for(const id in users){
 
-const username = users[id];
-
-userMap[username] = id;   // username -> socketId
-
 const li = document.createElement("li");
-li.textContent = username;
+li.textContent = users[id];
 
 ul.appendChild(li);
 
@@ -124,101 +92,45 @@ addMessage("[General] "+data.user+": "+data.text);
 });
 
 // ------------------------------------------------
-// ROOM JOIN
-// ------------------------------------------------
-function joinRoom(){
-
-const room = document.getElementById("roomName").value;
-
-currentRoom = room;
-
-socket.emit("joinRoom", room);
-
-}
-
-// ------------------------------------------------
-// ROOM MESSAGE
-// ------------------------------------------------
-function sendRoom(){
-
-const msg = document.getElementById("roomMessage").value;
-
-socket.emit("roomMessage",{
-room: currentRoom,
-message: msg
-});
-
-}
-
-socket.on("roomMessage",(data)=>{
-
-addMessage("[Room] "+data.user+": "+data.text);
-
-});
-
-// ------------------------------------------------
-// PRIVATE MESSAGE
-// ------------------------------------------------
-function sendPrivate(){
-
-const username = document.getElementById("targetUser").value;
-const msg = document.getElementById("privateMessage").value;
-
-// convert username -> socketId
-const targetId = userMap[username];
-
-socket.emit("privateMessage",{
-targetId: targetId,
-message: msg
-});
-
-}
-
-socket.on("privateMessage",(data)=>{
-
-addMessage("[Private] "+data.from+": "+data.text);
-
-});
-
-// ------------------------------------------------
 // TYPING INDICATOR
 // ------------------------------------------------
+// GENERAL
 function typingGeneral(){
 
-socket.emit("typing",{room:"general"});
-
-}
-
-function typingRoom(){
-
-let typingTimer;
-
-function typingGeneral(){
-
-socket.emit("typing",{room:"general"});
+socket.emit("typing",{type:"general"});
 
 clearTimeout(typingTimer);
 
-typingTimer = setTimeout(()=>{
-socket.emit("stopTyping",{room:"general"});
+typingTimer=setTimeout(()=>{
+socket.emit("stopTyping",{type:"general"});
 },1000);
-
-}
 
 }
 
 socket.on("typing",(data)=>{
 
-document.getElementById("typing").innerText =
+if(data.type==="general"){
+
+document.getElementById("generalTyping").innerText =
 data.user + " is typing...";
 
+}
+
+if(data.type==="room"){
+
+document.getElementById("roomTyping").innerText =
+data.user + " is typing...";
+
+}
+
 });
 
-socket.on("stopTyping",()=>{
+// socket.on("stopTyping",(data)=>{
 
-document.getElementById("typing").innerText = "";
-
-});
+// if(data.type==="general"){
+// document.getElementById("generalTyping").innerText="";
+// }
+// });
 
 // ------------------------------------------------
 // MESSAGE DISPLAY
