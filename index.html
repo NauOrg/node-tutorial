@@ -33,6 +33,22 @@ oninput="typingGeneral()">
 
 <hr>
 
+<!-- ROOM -->
+<h3>Room Chat</h3>
+
+<input id="roomName" placeholder="Room name">
+<button onclick="joinRoom()">Join</button>
+
+<br><br>
+
+<input id="roomMessage"
+placeholder="room message"
+oninput="typingRoom()">
+
+<button onclick="sendRoom()">Send</button>
+<div id="roomTyping"></div>
+<hr>
+
 <h3>Messages</h3>
 <ul id="messages"></ul>
 
@@ -42,6 +58,7 @@ oninput="typingGeneral()">
 
 const socket = io();
 
+let currentRoom = "";
 let typingTimer;
 
 // ------------------------------------------------
@@ -92,6 +109,39 @@ addMessage("[General] "+data.user+": "+data.text);
 });
 
 // ------------------------------------------------
+// ROOM JOIN
+// ------------------------------------------------
+function joinRoom(){
+
+const room = document.getElementById("roomName").value;
+
+currentRoom = room;
+
+socket.emit("joinRoom", room);
+
+}
+
+// ------------------------------------------------
+// ROOM MESSAGE
+// ------------------------------------------------
+function sendRoom(){
+
+const msg = document.getElementById("roomMessage").value;
+
+socket.emit("roomMessage",{
+room: currentRoom,
+message: msg
+});
+
+}
+
+socket.on("roomMessage",(data)=>{
+
+addMessage("[Room] "+data.user+": "+data.text);
+
+});
+
+// ------------------------------------------------
 // TYPING INDICATOR
 // ------------------------------------------------
 // GENERAL
@@ -103,6 +153,19 @@ clearTimeout(typingTimer);
 
 typingTimer=setTimeout(()=>{
 socket.emit("stopTyping",{type:"general"});
+},1000);
+
+}
+
+// ROOM
+function typingRoom(){
+
+socket.emit("typing",{type:"room",room:currentRoom});
+
+clearTimeout(typingTimer);
+
+typingTimer=setTimeout(()=>{
+socket.emit("stopTyping",{type:"room",room:currentRoom});
 },1000);
 
 }
@@ -130,6 +193,11 @@ data.user + " is typing...";
 // if(data.type==="general"){
 // document.getElementById("generalTyping").innerText="";
 // }
+
+// if(data.type==="room"){
+// document.getElementById("roomTyping").innerText="";
+// }
+
 // });
 
 // ------------------------------------------------

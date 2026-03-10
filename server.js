@@ -24,8 +24,6 @@ socket.on("register", (username) => {
 
   users[socket.id] = username;
 
-  socket.join("general");   // required for typing + general chat
-
   console.log(username + " joined");
 
   // send updated online users list
@@ -46,26 +44,80 @@ socket.on("register", (username) => {
   });
 
   // ------------------------------------------------
-  // TYPING INDICATOR
+  // JOIN ROOM
   // ------------------------------------------------
-  socket.on("typing", ({ room }) => {
+  socket.on("joinRoom", (room) => {
+
+    socket.join(room);
+
+    io.to(room).emit("roomMessage", {
+      user: "System",
+      text: users[socket.id] + " joined " + room
+    });
+
+  });
+
+  // ------------------------------------------------
+  // ROOM MESSAGE
+  // ------------------------------------------------
+  socket.on("roomMessage", ({ room, message }) => {
+
+    io.to(room).emit("roomMessage", {
+      user: users[socket.id],
+      text: message
+    });
+
+  });
+
+ // ------------------------------------------------
+// TYPING INDICATOR
+// ------------------------------------------------
+socket.on("typing", ({ type, room }) => {
+
+  // GENERAL CHAT (GLOBAL)
+  if(type === "general"){
+
+    socket.broadcast.emit("typing", {
+      user: users[socket.id],
+      type: "general"
+    });
+
+  }
+
+  // ROOM CHAT
+  if(type === "room"){
 
     socket.to(room).emit("typing", {
-      user: users[socket.id]
+      user: users[socket.id],
+      type: "room"
     });
 
-  });
+  }
 
-  // ------------------------------------------------
-  // STOP TYPING
-  // ------------------------------------------------
-  socket.on("stopTyping", ({ room }) => {
+});
+
+// ------------------------------------------------
+// STOP TYPING
+// ------------------------------------------------
+socket.on("stopTyping", ({ type, room }) => {
+
+  if(type === "general"){
+
+    socket.broadcast.emit("stopTyping", {
+      type: "general"
+    });
+
+  }
+
+  if(type === "room"){
 
     socket.to(room).emit("stopTyping", {
-      user: users[socket.id]
+      type: "room"
     });
 
-  });
+  }
+
+});
 
   // ------------------------------------------------
   // DISCONNECT
