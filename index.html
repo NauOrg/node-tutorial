@@ -46,7 +46,19 @@ placeholder="room message"
 oninput="typingRoom()">
 
 <button onclick="sendRoom()">Send</button>
+
 <div id="roomTyping"></div>
+
+<hr>
+
+<!-- PRIVATE -->
+<h3>Private Message</h3>
+
+<input id="targetUser" placeholder="Target username">
+<input id="privateMessage" placeholder="message">
+
+<button onclick="sendPrivate()">Send</button>
+
 <hr>
 
 <h3>Messages</h3>
@@ -59,6 +71,7 @@ oninput="typingRoom()">
 const socket = io();
 
 let currentRoom = "";
+let userMap = {};
 let typingTimer;
 
 // ------------------------------------------------
@@ -77,13 +90,19 @@ socket.emit("register", username);
 // ------------------------------------------------
 socket.on("onlineUsers", (users)=>{
 
+userMap = {}; // reset map
+
 const ul = document.getElementById("users");
 ul.innerHTML = "";
 
 for(const id in users){
 
+const username = users[id];
+
+userMap[username] = id;   // username -> socketId
+
 const li = document.createElement("li");
-li.textContent = users[id];
+li.textContent = username;
 
 ul.appendChild(li);
 
@@ -142,9 +161,32 @@ addMessage("[Room] "+data.user+": "+data.text);
 });
 
 // ------------------------------------------------
+// PRIVATE MESSAGE
+// ------------------------------------------------
+function sendPrivate(){
+
+const username = document.getElementById("targetUser").value;
+const msg = document.getElementById("privateMessage").value;
+
+// convert username -> socketId
+const targetId = userMap[username];
+
+socket.emit("privateMessage",{
+targetId: targetId,
+message: msg
+});
+
+}
+
+socket.on("privateMessage",(data)=>{
+
+addMessage("[Private] "+data.from+": "+data.text);
+
+});
+
+// ------------------------------------------------
 // TYPING INDICATOR
 // ------------------------------------------------
-// GENERAL
 function typingGeneral(){
 
 socket.emit("typing",{type:"general"});
@@ -157,15 +199,20 @@ socket.emit("stopTyping",{type:"general"});
 
 }
 
-// ROOM
 function typingRoom(){
 
-socket.emit("typing",{type:"room",room:currentRoom});
+socket.emit("typing",{
+type:"room",
+room:currentRoom
+});
 
 clearTimeout(typingTimer);
 
 typingTimer=setTimeout(()=>{
-socket.emit("stopTyping",{type:"room",room:currentRoom});
+socket.emit("stopTyping",{
+type:"room",
+room:currentRoom
+});
 },1000);
 
 }

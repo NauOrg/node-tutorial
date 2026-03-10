@@ -20,16 +20,17 @@ io.on("connection", (socket) => {
   // ------------------------------------------------
   // REGISTER USER
   // ------------------------------------------------
-socket.on("register", (username) => {
+  socket.on("register", (username) => {
 
-  users[socket.id] = username;
+    users[socket.id] = username;
 
-  console.log(username + " joined");
+    socket.join(socket.id);   // private room (optional as Socket.IO automatically puts the socket into a room with its own id) 
 
-  // send updated online users list
-  io.emit("onlineUsers", users);
+    console.log(username + " joined");
 
-});
+    io.emit("onlineUsers", users);
+
+  });
 
   // ------------------------------------------------
   // GENERAL MESSAGE
@@ -69,55 +70,67 @@ socket.on("register", (username) => {
 
   });
 
- // ------------------------------------------------
-// TYPING INDICATOR
-// ------------------------------------------------
-socket.on("typing", ({ type, room }) => {
+  // ------------------------------------------------
+  // PRIVATE MESSAGE
+  // ------------------------------------------------
+  socket.on("privateMessage", ({ targetId, message }) => {
 
-  // GENERAL CHAT (GLOBAL)
-  if(type === "general"){
-
-    socket.broadcast.emit("typing", {
-      user: users[socket.id],
-      type: "general"
+    io.to(targetId).emit("privateMessage", {
+      from: users[socket.id],
+      text: message
     });
 
-  }
+  });
 
-  // ROOM CHAT
-  if(type === "room"){
+  // ------------------------------------------------
+  // TYPING INDICATOR
+  // ------------------------------------------------
+  socket.on("typing", ({ type, room }) => {
 
-    socket.to(room).emit("typing", {
-      user: users[socket.id],
-      type: "room"
-    });
+    // GENERAL CHAT (GLOBAL)
+    if(type === "general"){
 
-  }
+      socket.broadcast.emit("typing", {
+        user: users[socket.id],
+        type: "general"
+      });
 
-});
+    }
 
-// ------------------------------------------------
-// STOP TYPING
-// ------------------------------------------------
-socket.on("stopTyping", ({ type, room }) => {
+    // ROOM CHAT
+    if(type === "room"){
 
-  if(type === "general"){
+      socket.to(room).emit("typing", {
+        user: users[socket.id],
+        type: "room"
+      });
 
-    socket.broadcast.emit("stopTyping", {
-      type: "general"
-    });
+    }
 
-  }
+  });
 
-  if(type === "room"){
+  // ------------------------------------------------
+  // STOP TYPING
+  // ------------------------------------------------
+  socket.on("stopTyping", ({ type, room }) => {
 
-    socket.to(room).emit("stopTyping", {
-      type: "room"
-    });
+    if(type === "general"){
 
-  }
+      socket.broadcast.emit("stopTyping", {
+        type: "general"
+      });
 
-});
+    }
+
+    if(type === "room"){
+
+      socket.to(room).emit("stopTyping", {
+        type: "room"
+      });
+
+    }
+
+  });
 
   // ------------------------------------------------
   // DISCONNECT
